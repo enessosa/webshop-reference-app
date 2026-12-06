@@ -1,0 +1,11 @@
+/plan
+
+# Maven
+target/
+
+# IDE
+.idea/workspace.xml
+*.iml
+
+# OS
+.DS_Store

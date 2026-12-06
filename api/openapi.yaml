@@ -1,0 +1,93 @@
+openapi: 3.1.0
+info:
+  title: Webshop Reference API
+  version: 0.1.0
+  description: >
+    API contract for all variants of the webshop reference application.
+    Skeleton only – schemas are defined in the OpenAPI step of Stage 1.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: products
+  - name: orders
+  - name: health
+
+paths:
+  /products:
+    get:
+      tags: [products]
+      summary: Product list
+      operationId: listProducts
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200': { description: Page of products }
+
+  /products/search:
+    get:
+      tags: [products]
+      summary: Product search
+      operationId: searchProducts
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Matching products }
+
+  /products/{id}:
+    get:
+      tags: [products]
+      summary: Product detail
+      operationId: getProduct
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { description: Product }
+        '404': { description: Product not found }
+
+  /orders:
+    post:
+      tags: [orders]
+      summary: Checkout (order → stock reservation → payment)
+      operationId: createOrder
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '201': { description: Order created }
+
+  /orders/{id}:
+    get:
+      tags: [orders]
+      summary: Order detail
+      operationId: getOrder
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200': { description: Order }
+        '404': { description: Order not found }
+
+  /health:
+    get:
+      tags: [health]
+      summary: Readiness check
+      operationId: health
+      responses:
+        '200': { description: Ready }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    CustomerId:
+      name: X-Customer-Id
+      in: header
+      description: Current customer (when AUTH_MODE=none).
+      schema: { type: string }
