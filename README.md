@@ -17,7 +17,7 @@ Each study pins the exact version of this application it used (Git tag + contain
 ## Quick Start
 
 ```bash
-mvn verify                                              # build + tests (incl. Spring Modulith structure check)
+mvn verify                                              
 docker compose -f deploy/compose/docker-compose.yml up -d
 mvn -pl apps/spring-modulith spring-boot:run
 k6 run load-tests/scenarios/smoke.js
