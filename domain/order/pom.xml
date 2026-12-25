@@ -13,4 +13,11 @@
     <artifactId>domain-order</artifactId>
     <name>Domain – Order</name>
     <description>Order creation and status. Defines the ports StockReservationPort and PaymentPort.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.enes.webshop</groupId>
+            <artifactId>domain-shared-kernel</artifactId>
+        </dependency>
+    </dependencies>
 </project>

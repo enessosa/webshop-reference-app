@@ -1,0 +1,24 @@
+@startuml system-component
+title Webshop reference app – runtime components (Docker Compose)
+left to right direction
+
+actor "Load / contract\nclient" as client
+
+node "Compose project webshop" {
+  component "k6 2.4.0\n(profile load)\nload-tests/scenarios" as k6
+  component "contract-tests\n(JUnit + Microcks)" as ct
+  component "app :8080\nAPP_VARIANT=\napp-spring-modulith | app-quarkus-modulith" as app
+  component "seed\n(one-shot job)" as seed
+  database "postgres 18.6\n:5432" as db
+  component "otel-lgtm 0.42.0\nGrafana :3000\nOTLP :4317 / :4318" as lgtm
+}
+
+client --> k6 : run.sh
+client --> ct : mvn verify
+k6 --> app : HTTP (openapi.yaml)
+ct --> app : HTTP
+app --> db : JDBC
+seed --> db : JDBC batch
+app --> lgtm : OTLP HTTP
+k6 --> lgtm : OTLP gRPC
+@enduml

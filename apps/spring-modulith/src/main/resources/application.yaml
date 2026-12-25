@@ -1,6 +1,12 @@
 spring:
   application:
     name: webshop
+  modulith:
+    # modules = direct sub-packages; their public API includes the domain layers model and service
+    detection-strategy: de.enes.webshop.LayeredModuleDetection
+    events:
+      completion-mode: delete                # completed publications are removed, the table stays small
+      republish-outstanding-events-on-restart: true
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/webshop}
     username: ${DB_USER:webshop}
@@ -9,18 +15,44 @@ spring:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema comes from Flyway (db/migration)
+  mvc:
+    problemdetails:
+      enabled: true
 
 management:
   endpoints:
     web:
+      base-path: /            # contract: GET /health (api/openapi.yaml)
       exposure:
         include: health
+  metrics:
+    distribution:
+      # buckets for p95/p99 in Grafana; the exact percentiles of a measurement come from k6
+      percentiles-histogram:
+        http.server.requests: true
   tracing:
     sampling:
       probability: ${OTEL_TRACES_SAMPLER_ARG:1.0}
+  # Traces and metrics go via OTLP (HTTP) to OTEL_EXPORTER_OTLP_ENDPOINT, e.g. grafana/otel-lgtm.
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.variant: spring-modulith
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/traces
+  otlp:
+    metrics:
+      export:
+        url: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/metrics
+        step: 10s
+        base-time-unit: seconds             # as the Quarkus variant: same metric names (…_seconds)
 
 webshop:
-  auth-mode: ${AUTH_MODE:none}
+  auth-mode: ${AUTH_MODE:none}            # none (zero-trust follows with Study 03)
   payment:
     delay-ms: ${PAYMENT_DELAY_MS:200}
-    fault: ${FAULT_PAYMENT:off}
+    fault: ${FAULT_PAYMENT:off}           # off | crash

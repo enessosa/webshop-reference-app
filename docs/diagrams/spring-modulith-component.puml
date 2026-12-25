@@ -1,0 +1,53 @@
+@startuml spring-modulith-component
+title Spring modulith – modules, ports and adapters
+
+package "customer" {
+  component HeaderCurrentCustomerProvider
+}
+
+package "order" {
+  component OrderController
+  component OrderService
+  rectangle "<<port>>\nProductCatalogPort\nStockReservationPort" as productPort
+  rectangle "<<port>>\nPaymentPort" as PaymentPort
+  rectangle "<<port>>\nOrderEventPublisher" as OrderEventPublisher
+  component InProcessProductAdapter
+  component InProcessPaymentAdapter
+  component SpringOrderEventPublisher
+  component JpaOrderRepository
+}
+
+package "product" {
+  component ProductController
+  component ProductService
+}
+package "payment" {
+  component PaymentService
+  component SimulatedPaymentProvider
+}
+package "transport" {
+  component OrderConfirmedListener
+  component ShipmentService
+}
+database "PostgreSQL\n(incl. event_publication)" as db
+
+HeaderCurrentCustomerProvider <-right- OrderController : X-Customer-Id
+OrderController -down-> OrderService
+OrderService -down-> productPort
+OrderService -down-> PaymentPort
+OrderService -down-> OrderEventPublisher
+OrderService -right-> JpaOrderRepository
+productPort <|.down. InProcessProductAdapter
+PaymentPort <|.down. InProcessPaymentAdapter
+OrderEventPublisher <|.down. SpringOrderEventPublisher
+InProcessProductAdapter -down-> ProductService
+InProcessPaymentAdapter -down-> PaymentService
+SpringOrderEventPublisher .down.> OrderConfirmedListener : OrderConfirmed
+ProductController -down-> ProductService
+PaymentService -down-> SimulatedPaymentProvider : PaymentProviderPort
+OrderConfirmedListener -down-> ShipmentService
+ProductService -down-> db
+PaymentService -down-> db
+ShipmentService -down-> db
+JpaOrderRepository -down-> db
+@enduml

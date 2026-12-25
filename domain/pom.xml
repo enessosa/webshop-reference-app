@@ -16,6 +16,7 @@
     <description>Framework-free business logic, one module per business domain.</description>
 
     <modules>
+        <module>shared-kernel</module>
         <module>product</module>
         <module>order</module>
         <module>payment</module>

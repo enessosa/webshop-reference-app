@@ -9,3 +9,8 @@ target/
 
 # OS
 .DS_Store
+
+# Measurement results (load-tests/run.sh) and machine-specific settings
+load-tests/results/*
+!load-tests/results/.gitkeep
+deploy/compose/.env

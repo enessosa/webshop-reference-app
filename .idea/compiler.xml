@@ -11,18 +11,22 @@
         <module name="app-spring-modulith" />
         <module name="seed" />
         <module name="contract-tests" />
+        <module name="app-quarkus-modulith" />
         <module name="domain-payment" />
+        <module name="domain-shared-kernel" />
         <module name="domain-transport" />
       </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="app-quarkus-modulith" options="-parameters" />
       <module name="app-spring-modulith" options="-parameters" />
       <module name="contract-tests" options="-parameters" />
       <module name="domain-order" options="-parameters" />
       <module name="domain-payment" options="-parameters" />
       <module name="domain-product" options="-parameters" />
+      <module name="domain-shared-kernel" options="-parameters" />
       <module name="domain-transport" options="-parameters" />
       <module name="seed" options="-parameters" />
     </option>

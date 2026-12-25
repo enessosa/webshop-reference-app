@@ -1,0 +1,10 @@
+# Loads the dashboards of deploy/grafana/dashboards into grafana/otel-lgtm (see docker-compose.yml).
+apiVersion: 1
+
+providers:
+  - name: "Webshop"
+    folder: "Webshop"
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /otel-lgtm/webshop-dashboards

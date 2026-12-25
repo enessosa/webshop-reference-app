@@ -1,7 +1,14 @@
 /**
- * Order domain: Order creation and status. Defines the ports StockReservationPort and PaymentPort.
+ * Order domain: checkout and reading orders.
  *
- * <p>Plain Java, no framework dependencies. This package is the public API of the
- * order module; framework adapters live in sub-packages of the application variants.
+ * <p>Layers (sub-packages):
+ * <ul>
+ *   <li>{@code model}: business objects, events and business exceptions – may be used by other modules</li>
+ *   <li>{@code service}: the use cases – may be called by other modules</li>
+ *   <li>{@code port}: repositories and outgoing ports – implemented only by this module's own adapters</li>
+ * </ul>
+ *
+ * <p>Plain Java, no framework dependencies. Framework adapters live in further sub-packages of the
+ * application variants (e.g. {@code web}, {@code persistence}, {@code adapter}).
  */
 package de.enes.webshop.order;

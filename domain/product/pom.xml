@@ -13,4 +13,11 @@
     <artifactId>domain-product</artifactId>
     <name>Domain – Product</name>
     <description>Catalogue, search, stock.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.enes.webshop</groupId>
+            <artifactId>domain-shared-kernel</artifactId>
+        </dependency>
+    </dependencies>
 </project>

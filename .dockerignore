@@ -1,0 +1,9 @@
+# keep the build context small; images are built from the sources
+**/target
+.git
+.idea
+**/*.iml
+plan
+load-tests
+docs
+.DS_Store

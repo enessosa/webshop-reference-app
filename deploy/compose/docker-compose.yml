@@ -1,23 +1,111 @@
-# Local setup: PostgreSQL + Grafana LGTM (OpenTelemetry collector, Loki, Grafana, Tempo, Mimir).
-# Start: docker compose -f deploy/compose/docker-compose.yml up -d
+# Local setup: PostgreSQL, the modulith, the seed and Grafana LGTM (OpenTelemetry collector,
+# Loki, Grafana, Tempo, Prometheus). k6 is a separate profile: it runs outside the application.
+#
+#   docker compose -f deploy/compose/docker-compose.yml up -d --build      # app + seed + telemetry
+#   docker compose -f deploy/compose/docker-compose.yml run --rm seed       # reset the data
+#   load-tests/run.sh steady -e RATE=20                                     # measurement (see load-tests/README.md)
+#
+# Resources and CPU pinning come from .env (copy .env.example). All images are pinned (versions.md).
+# Grafana: http://localhost:3000 · API: http://localhost:8080
+name: webshop
+
 services:
   postgres:
-    image: postgres:18
+    image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
     environment:
       POSTGRES_DB: webshop
       POSTGRES_USER: webshop
       POSTGRES_PASSWORD: webshop
     ports:
       - "5432:5432"
+    cpus: ${DB_CPUS:-2}
+    cpuset: ${DB_CPUSET:-}
+    mem_limit: ${DB_MEMORY:-2g}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U webshop -d webshop"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      target: ${APP_VARIANT:-app-spring-modulith}
+    image: webshop/${APP_VARIANT:-app-spring-modulith}
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/webshop
+      DB_USER: webshop
+      DB_PASSWORD: webshop
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      AUTH_MODE: ${AUTH_MODE:-none}
+      FAULT_PAYMENT: ${FAULT_PAYMENT:-off}
+      PAYMENT_DELAY_MS: ${PAYMENT_DELAY_MS:-200}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1.0}
+    ports:
+      - "8080:8080"
+    # identical limits for every variant; defaults as in Study 01 (0.5 vCPU / 1 GiB)
+    cpus: ${APP_CPUS:-0.5}
+    cpuset: ${APP_CPUSET:-}
+    mem_limit: ${APP_MEMORY:-1g}
+    # like a platform: a crashed process (e.g. FAULT_PAYMENT=crash) is started again
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+      otel-lgtm:
+        condition: service_started
+    healthcheck:
+      # the JRE image has no curl; bash sends the request itself
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200'"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 120s
+
+  # Runs once after the app has created the schema (Flyway) and replaces all data with the seed.
+  seed:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+      target: seed
+    image: webshop/seed
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/webshop
+      DB_USER: webshop
+      DB_PASSWORD: webshop
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: "no"
+
   otel-lgtm:
-    image: grafana/otel-lgtm:latest
+    image: grafana/otel-lgtm:0.42.0@sha256:4985d774edb38c05314eb517b929af7464340d8e025e4aff789d395ca74281f1
     ports:
       - "3000:3000"   # Grafana
-      - "4317:4317"   # OTLP gRPC
+      - "4317:4317"   # OTLP gRPC (also for k6 on another machine)
       - "4318:4318"   # OTLP HTTP
+    cpus: ${LGTM_CPUS:-2}
+    cpuset: ${LGTM_CPUSET:-}
+    volumes:
+      # the webshop dashboard is loaded at startup
+      - ../grafana/provisioning/webshop-dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/webshop-dashboards.yaml:ro
+      - ../grafana/dashboards:/otel-lgtm/webshop-dashboards:ro
+
+  # Load generator, only with --profile load (load-tests/run.sh uses it if no local k6 is installed).
+  # For measurements, k6 should run on another machine: k6 run -e BASE_URL=http://<this host>:8080 …
+  k6:
+    image: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+    profiles: [load]
+    environment:
+      BASE_URL: http://app:8080
+      K6_OTEL_EXPORTER_TYPE: grpc
+      K6_OTEL_GRPC_EXPORTER_ENDPOINT: otel-lgtm:4317
+      K6_OTEL_GRPC_EXPORTER_INSECURE: "true"
+      K6_OTEL_SERVICE_NAME: k6
+    cpus: ${K6_CPUS:-2}
+    cpuset: ${K6_CPUSET:-}
+    volumes:
+      - ../../load-tests:/scripts:ro
+      - ../../load-tests/results:/results

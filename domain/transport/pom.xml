@@ -13,4 +13,11 @@
     <artifactId>domain-transport</artifactId>
     <name>Domain – Transport</name>
     <description>Shipment handling, triggered by an event.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.enes.webshop</groupId>
+            <artifactId>domain-order</artifactId>
+        </dependency>
+    </dependencies>
 </project>

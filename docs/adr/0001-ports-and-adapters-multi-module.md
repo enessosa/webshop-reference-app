@@ -24,10 +24,22 @@ Measured differences between variants must come from the architecture, not from 
    | Modulith | calls the product module in-process |
    | Microservices | calls the product service via HTTP |
 
-4. **Package layout.** Domain module `X` uses the package `de.enes.webshop.X` (the module's public API).
-   Framework adapters in a variant live in sub-packages such as `de.enes.webshop.X.web` or
-   `de.enes.webshop.X.persistence`. In the Spring modulith, `ApplicationModules.verify()` checks
-   that modules only use each other's public API.
+4. **Package layout.** Each domain module `X` is split into layers under `de.enes.webshop.X`:
+   `model` (business objects, events, business exceptions), `service` (use cases) and
+   `port` (repositories and outgoing ports). Other modules may use `model` and `service`;
+   `port` is implemented only by the module's own adapters. Framework adapters in a variant live in
+   further sub-packages such as `de.enes.webshop.X.web` or `de.enes.webshop.X.persistence`.
+   In the Spring modulith, `ApplicationModules.verify()` checks these rules; because the domain must
+   not carry Spring annotations, the app declares `model` and `service` as public API with its own
+   detection strategy (`LayeredModuleDetection`).
+5. **Shared kernel only for `Money`.** `domain/shared-kernel` contains the value type `Money`
+   (BigDecimal, always EUR) and nothing else, so that it does not become a back door for coupling.
+6. **Transactions are a port, too.** The domain does not use `@Transactional`. Where several steps
+   must be atomic, it says so through a port: the order service stores the confirmed order and
+   publishes `OrderConfirmed` inside `Transactions.inTransaction(…)`. The modulith implements the
+   port with a `TransactionTemplate`, and the Event Publication Registry stores the event in that
+   transaction, so a crash cannot leave a confirmed order without its shipment event. Single-step
+   transactions (e.g. `reserve`, `release`) are added by the variant's configuration with a proxy.
 
 ## Consequences
 

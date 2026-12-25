@@ -13,4 +13,11 @@
     <artifactId>domain-payment</artifactId>
     <name>Domain – Payment</name>
     <description>Simulated payment processing.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.enes.webshop</groupId>
+            <artifactId>domain-shared-kernel</artifactId>
+        </dependency>
+    </dependencies>
 </project>
