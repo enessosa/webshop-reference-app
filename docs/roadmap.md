@@ -4,13 +4,16 @@
 
 **Stage 1 – modular monolith (current)**
 - [ ] Review of the original university project
-- [ ] OpenAPI specification
-- [ ] Domain module
-- [ ] Spring Boot modular monolith with PostgreSQL
-- [ ] Seed data generator and contract tests
-- [ ] Docker Compose setup and k6 smoke test
+- [x] OpenAPI specification
+- [x] Domain module
+- [x] Spring Boot modular monolith with PostgreSQL
+- [x] Seed data generator and contract tests
+- [x] Docker Compose setup and k6 smoke test
+- [x] Measurement prerequisites: k6 scenarios S2/S3/S4/single request, result storage, dashboard, pinned versions, CI
+- [x] Quarkus modular monolith (V3), same contract, schema and metrics as the Spring variant
+- [ ] Native builds (V2 Spring, V4 Quarkus)
 
-**Later stages:** Quarkus and native variants · Kafka for shipment events · microservice topology · JWT authentication · fault injection
+**Later stages:** native variants · scale-to-zero platform (k3s + Knative) · Kafka for shipment events · microservice topology · JWT authentication · fault injection
 
 ## Reserved Change Requests
 

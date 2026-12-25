@@ -1,6 +1,6 @@
 # Webshop Reference Application
 
-> **Status:** 🔨 In development – Stage 1 (modular monolith, Spring Boot, JVM)
+> **Status:** 🔨 In development – Stage 1 (modular monolith on Spring Boot and Quarkus, JVM)
 
 A small webshop that serves as the **system under test** for a series of architecture studies. It is not a production-ready shop. It is **realistic enough for meaningful measurements** and **identical across all variants**, so that differences in the results come from the architecture being studied, not from the code.
 
@@ -17,10 +17,10 @@ Each study pins the exact version of this application it used (Git tag + contain
 ## Quick Start
 
 ```bash
-mvn verify                                              
-docker compose -f deploy/compose/docker-compose.yml up -d
-mvn -pl apps/spring-modulith spring-boot:run
-k6 run load-tests/scenarios/smoke.js
+mvn verify                                              # build + tests (needs Docker)
+cp deploy/compose/.env.example deploy/compose/.env      # resources, CPU pinning, variant
+docker compose -f deploy/compose/docker-compose.yml up -d --build
+load-tests/run.sh smoke
 ```
 
 ## Documentation
@@ -29,6 +29,7 @@ k6 run load-tests/scenarios/smoke.js
 |----------|---------|
 | [Architecture](docs/architecture.md) | Domains, topologies, design principles, repository structure |
 | [API](docs/api.md) | Endpoints and OpenAPI contract |
+| [Build & run](docs/build-and-run.md) | Compose, contract tests, load tests, Grafana |
 | [Configuration](docs/configuration.md) | Environment variables, seed data |
 | [Scope & roadmap](docs/roadmap.md) | Roadmap, reserved change requests, out of scope, origin |
 | [ADRs](docs/adr/) | Architecture decision records |
