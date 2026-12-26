@@ -9,6 +9,7 @@ import io.quarkus.vertx.http.HttpServerStart;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Singleton;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 import java.util.concurrent.TimeUnit;
@@ -45,11 +46,12 @@ class ObservabilityConfiguration {
      * Records the time from process start (JVM or native) until the HTTP server accepts requests
      * ({@code webshop.ready.time}), as the Spring variant does.
      */
-    void recordReadyTime(@ObservesAsync final HttpServerStart event, final MeterRegistry registry) {
+    void recordReadyTime(@ObservesAsync final HttpServerStart event, final MeterRegistry registry,
+                         @ConfigProperty(name = "webshop.variant") final String variant) {
         long ms = ProcessAge.now().toMillis();
         TimeGauge.builder("webshop.ready.time", () -> ms, TimeUnit.MILLISECONDS)
                 .description("Time from process start until the Http server accepts requests")
                 .register(registry);
-        LOG.infof("READY variant=%s ready_ms=%d", "quarkus-modulith", ms);
+        LOG.infof("READY variant=%s ready_ms=%d", variant, ms);
     }
 }

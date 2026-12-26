@@ -39,7 +39,7 @@ management:
   opentelemetry:
     resource-attributes:
       service.name: ${spring.application.name}
-      deployment.variant: spring-modulith
+      deployment.variant: ${webshop.variant}
     tracing:
       export:
         otlp:
@@ -52,6 +52,7 @@ management:
         base-time-unit: seconds             # as the Quarkus variant: same metric names (…_seconds)
 
 webshop:
+  variant: spring-modulith               # name in logs and telemetry; the native image sets WEBSHOP_VARIANT
   auth-mode: ${AUTH_MODE:none}            # none (zero-trust follows with Study 03)
   payment:
     delay-ms: ${PAYMENT_DELAY_MS:200}

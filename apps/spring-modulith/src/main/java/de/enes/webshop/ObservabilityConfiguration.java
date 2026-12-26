@@ -33,11 +33,12 @@ class ObservabilityConfiguration {
 
     @EventListener(ApplicationReadyEvent.class)
     void recordReadyTime(ApplicationReadyEvent event) {
+        String variant = event.getApplicationContext().getEnvironment().getRequiredProperty("webshop.variant");
         MeterRegistry registry = event.getApplicationContext().getBean(MeterRegistry.class);
         long ms = ProcessAge.now().toMillis();
         TimeGauge.builder("webshop.ready.time", () -> ms, TimeUnit.MILLISECONDS)
                 .description("Time from process start until the Http server accepts requests")
                 .register(registry);
-        LOG.info("READY variant={} ready_ms={}", "spring-modulith", ms);
+        LOG.info("READY variant={} ready_ms={}", variant, ms);
     }
 }
