@@ -10,6 +10,7 @@ All configuration is passed via environment variables, so the same image runs lo
 | `AUTH_PUBLIC_KEY` | PEM | *Planned with `zero-trust`:* static key for JWT validation (no identity provider) |
 | `FAULT_PAYMENT` | `off` \| `crash` | Fault injection ([Modular Monolith vs. Microservices](https://github.com/enessosa/study-modulith-vs-microservices)): with `crash`, every payment terminates the process (exit code 86); the platform restarts it |
 | `PAYMENT_DELAY_MS` | e.g. `200` | Simulated payment processing time |
+| `WEBSHOP_VARIANT` | e.g. `spring-modulith-native` | Name of the variant in the READY log line and in telemetry (`deployment.variant`); set by the native images, no need to change it |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | URL | Telemetry target (OTLP/HTTP, e.g. `http://otel-lgtm:4318`) |
 | `OTEL_TRACES_SAMPLER_ARG` | `0.0`–`1.0` | Trace sampling rate; per scenario, same for every variant: `0.1` for `steady`, `1.0` for all others (`load-tests/run.sh` checks it). Metrics and k6 results are not sampled |
 
@@ -17,8 +18,8 @@ In Docker Compose, resources and CPU pinning of all containers are set in `deplo
 (see `.env.example`); the defaults follow Study 01 (0.5 vCPU / 1 GiB for the app).
 All versions and image digests are pinned in [`versions.md`](../versions.md).
 
-The variant under test is chosen with `APP_VARIANT` (`app-spring-modulith` or `app-quarkus-modulith`).
-Both variants read the same variables, share the schema in `db/migration`, pass the same contract tests and
+The variant under test is chosen with `APP_VARIANT` (`app-spring-modulith`, `app-quarkus-modulith`, each also
+with the suffix `-native`). All variants read the same variables, share the schema in `db/migration`, pass the same contract tests and
 answer with byte-identical JSON bodies (also the problem responses); see [ADR 0002](adr/0002-quarkus-variant.md)
 for what differs inside.
 

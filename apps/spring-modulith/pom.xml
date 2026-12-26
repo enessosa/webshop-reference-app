@@ -13,7 +13,7 @@
 
     <artifactId>app-spring-modulith</artifactId>
     <name>App – Spring Boot Modulith</name>
-    <description>Modular monolith variant (Spring Boot, JVM).</description>
+    <description>Modular monolith variant (Spring Boot, JVM; native build with -Pnative).</description>
 
     <dependencies>
         <!-- Domain -->
@@ -159,4 +159,34 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!--
+                V2: native executable, mvn package -Pnative (needs a GraalVM/Mandrel JDK).
+                Extends the profile "native" of spring-boot-starter-parent, which adds the AOT processing.
+            -->
+            <id>native</id>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>compile-native</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>compile-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

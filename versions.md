@@ -2,7 +2,7 @@
 
 Everything that can influence a measurement is pinned here. A study records the commit of this
 repository it measured; together with this file, the setup is reproducible.
-Updated: 2026-12-06. **Change a version only together with this file**, and never during a study.
+Updated: 2026-12-26. **Change a version only together with this file**, and never during a study.
 
 ## Runtime of the variant `app-spring-modulith`
 
@@ -34,6 +34,19 @@ Updated: 2026-12-06. **Change a version only together with this file**, and neve
 | Jackson | 3.1.8 |
 | Micrometer / OpenTelemetry SDK | 1.17.2 / 1.67.0 (Micrometer bridged to OpenTelemetry) |
 | Event Publication Registry | own implementation (`events/`), 8 listener threads like Spring's task executor |
+
+## Native images `app-spring-modulith-native` (V2) and `app-quarkus-modulith-native` (V4)
+
+Same sources and library versions as the JVM variant of the same framework; only the build differs.
+
+| Component | Version |
+|-----------|---------|
+| Native compiler (both) | Mandrel 25.0.5.1 (JDK 25.0.5.1+2, as the JRE above) – `quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-25.0.5.1@sha256:7467abce3f9600687d1da3ddb06d8989cfc417db6db2a410b49d605383ea60ec` |
+| Base image (both) | `quay.io/quarkus/ubi9-quarkus-micro-image:2.0@sha256:b1df53dc957177b97d4c423b2019556a41e373bf68236ac5526812641f3538ad` |
+| Native Build Tools (Spring) | 1.1.18 (managed by Spring Boot 4.2.0) |
+| Compiler memory (both) | `-J-Xmx10g` (`NATIVE_IMAGE_OPTIONS` in deploy/docker/Dockerfile) |
+| Garbage collector (both) | Serial GC, the default; the JVM variants also select it with 0.5 CPU / 1 GiB |
+| Runtime options (both) | `-XX:MaximumHeapSizePercent=75` (deploy/docker/Dockerfile) |
 
 Different library versions between the variants (Hibernate 7.4 vs 8.0, Flyway 12 vs 13) come from the
 framework platforms; each variant uses what its platform manages.
