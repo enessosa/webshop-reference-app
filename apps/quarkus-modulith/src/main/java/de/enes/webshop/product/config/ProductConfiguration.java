@@ -17,8 +17,8 @@ import java.util.UUID;
  *
  * <p>{@code reserve} and {@code release} each need one transaction, so that the stock locked by
  * {@link StockRepository#lockAll} stays locked until it is stored. The domain must not carry
- * {@code @Transactional}, so the transactions are added here by overriding the two methods
- * (the Spring variant uses a proxy for the same purpose).
+ * {@code @Transactional}, so the transactions are added here by overriding the two methods,
+ * as in the Spring variant.
  */
 @Singleton
 class ProductConfiguration {
