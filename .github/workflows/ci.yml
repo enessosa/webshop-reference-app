@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        target: [app-spring-modulith, app-quarkus-modulith, seed]
+        target: [app-spring-modulith, app-spring-modulith-native, app-quarkus-modulith, app-quarkus-modulith-native, seed]
     steps:
       - uses: actions/checkout@v4
       - name: Build without cache
@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [app-spring-modulith, app-quarkus-modulith]
+        variant: [app-spring-modulith, app-spring-modulith-native, app-quarkus-modulith, app-quarkus-modulith-native]
     env:
       APP_VARIANT: ${{ matrix.variant }}
       VARIANT: ${{ matrix.variant }}
