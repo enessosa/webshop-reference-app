@@ -11,9 +11,19 @@
 - [x] Docker Compose setup and k6 smoke test
 - [x] Measurement prerequisites: k6 scenarios S2/S3/S4/single request, result storage, dashboard, pinned versions, CI
 - [x] Quarkus modular monolith (V3), same contract, schema and metrics as the Spring variant
-- [ ] Native builds (V2 Spring, V4 Quarkus)
+- [x] Native builds (V2 Spring, V4 Quarkus)
 
-**Later stages:** native variants · scale-to-zero platform (k3s + Knative) · Kafka for shipment events · microservice topology · JWT authentication · fault injection
+**Stage 2 – Phase 1 of the study on native compilation**
+- [ ] Review of the native variants, ADR, first CI run with all four variants
+- [ ] Optional V5: Spring Boot on the JVM with AOT cache (Project Leyden); decided before the first measurement
+- [ ] Local load tests (S2, S3) with all variants, pilot run for the rate of S2
+- [ ] Azure Container Apps setup (Terraform), then the measurements of Phase 1
+
+**Stage 3 – microservices**
+- [ ] Microservice topology, only after Phase 1: its fastest JVM and native variants decide the framework
+- [ ] Kafka for shipment events, tracing per hop
+
+**Later stages:** JWT authentication · fault injection for microservices · k3s + Knative
 
 ## Reserved Change Requests
 

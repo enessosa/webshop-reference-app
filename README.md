@@ -1,6 +1,6 @@
 # Webshop Reference Application
 
-> **Status:** 🔨 In development – Stage 1 (modular monolith on Spring Boot and Quarkus, JVM)
+> **Status:** 🔨 In development – Stage 1 (modular monolith on Spring Boot and Quarkus, JVM and native)
 
 A small webshop that serves as the **system under test** for a series of architecture studies. It is not a production-ready shop. It is **realistic enough for meaningful measurements** and **identical across all variants**, so that differences in the results come from the architecture being studied, not from the code.
 
