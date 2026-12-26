@@ -11,8 +11,6 @@ import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Singleton;
 import org.jboss.logging.Logger;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -48,8 +46,7 @@ class ObservabilityConfiguration {
      * ({@code webshop.ready.time}), as the Spring variant does.
      */
     void recordReadyTime(@ObservesAsync final HttpServerStart event, final MeterRegistry registry) {
-        long ms = Duration.between(ProcessHandle.current().info().startInstant().orElseThrow(),
-                Instant.now()).toMillis();
+        long ms = ProcessAge.now().toMillis();
         TimeGauge.builder("webshop.ready.time", () -> ms, TimeUnit.MILLISECONDS)
                 .description("Time from process start until the Http server accepts requests")
                 .register(registry);

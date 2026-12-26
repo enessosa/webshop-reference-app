@@ -11,8 +11,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -36,8 +34,7 @@ class ObservabilityConfiguration {
     @EventListener(ApplicationReadyEvent.class)
     void recordReadyTime(ApplicationReadyEvent event) {
         MeterRegistry registry = event.getApplicationContext().getBean(MeterRegistry.class);
-        long ms = Duration.between(ProcessHandle.current().info().startInstant().orElseThrow(),
-                Instant.now()).toMillis();
+        long ms = ProcessAge.now().toMillis();
         TimeGauge.builder("webshop.ready.time", () -> ms, TimeUnit.MILLISECONDS)
                 .description("Time from process start until the Http server accepts requests")
                 .register(registry);
